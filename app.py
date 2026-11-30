@@ -1,7 +1,5 @@
 """Local Streamlit dashboard for comparing commodity price movements."""
 
-import subprocess
-import sys
 from datetime import timedelta
 from pathlib import Path
 
@@ -68,34 +66,6 @@ def load_data(csv_path: str) -> pd.DataFrame:
 @st.cache_data(ttl=3600, show_spinner=False)
 def cached_latest_close(commodity: str) -> dict[str, object]:
     return fetch_latest_yahoo_close(commodity)
-
-
-@st.cache_data(ttl=24 * 60 * 60, show_spinner="Refreshing World Bank data...")
-def refresh_world_bank_data() -> tuple[bool, str]:
-    """Download the World Bank monthly dataset at most once per 24 hours."""
-    try:
-        completed = subprocess.run(
-            [
-                sys.executable,
-                str(Path(__file__).resolve().parent / "world-bank-csv.py"),
-                "--output",
-                str(DATA_PATH),
-            ],
-            cwd=Path(__file__).resolve().parent,
-            check=True,
-            capture_output=True,
-            text=True,
-            timeout=180,
-        )
-    except subprocess.CalledProcessError as error:
-        details = (error.stderr or error.stdout or str(error)).strip()
-        return False, details
-    except (OSError, subprocess.TimeoutExpired) as error:
-        return False, str(error)
-
-    load_data.clear()
-    cached_latest_close.clear()
-    return True, completed.stdout.strip()
 
 
 def build_indexed_data(
@@ -537,27 +507,15 @@ def build_anchor_vs_reference_data(
 @st.fragment(run_every=timedelta(days=1))
 def render_dashboard() -> None:
     st.title("Commodity prices")
-    st.caption("Monthly history with latest available prices.")
-
-    with st.sidebar:
-        # st.header("Data")
-        refresh_data = st.button("Refresh Sources", key="refresh_all_data")
-        # st.caption("Automatic refresh: every 24 hours while the app is open.")
-    if refresh_data:
-        refresh_world_bank_data.clear()
-        cached_latest_close.clear()
-
-    refresh_succeeded, refresh_message = refresh_world_bank_data()
-    if not refresh_succeeded:
-        st.error(
-            "World Bank refresh failed; using the existing CSV if available. "
-            + refresh_message
-        )
+    st.caption(
+        "Monthly history is updated daily by GitHub Actions; latest Yahoo closes "
+        "are fetched on demand."
+    )
 
     if not DATA_PATH.is_file():
         st.error(
             f"Commodity data not found at {DATA_PATH}. "
-            "Use Refresh data now or run `python world-bank-csv.py`."
+            "Check the GitHub Actions data refresh or run `python world-bank-csv.py`."
         )
         st.stop()
 

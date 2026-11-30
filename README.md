@@ -1,5 +1,7 @@
 # Commodity Price Comparison
 
+[Commodity Prices · Streamlit](https://commodities-dashboard.streamlit.app/)
+
 This project compares nominal USD commodity-price movements and the historical price relationship between two selected commodities.
 
 For compared commodity A and a reference commodity or basket, the dashboard rebases each price series to 100 at its first positive observation in the selected date range. A basket is the equal-weighted average of its available member indexes each month. The app takes the historical median of `A_index / reference_index`, then calculates `implied_A = A_base_price × reference_index × median_ratio / 100`. The chart compares A's observed price with its reference-implied price, both in A's quote unit.
@@ -132,7 +134,7 @@ The historical relationship is the median of `A_index / reference_index` over ov
 
 Use **Reset** to restore the default range (1975, when available, through the latest observation), or **Max** to show the full available history. Historical date-range charts use World Bank monthly observations only; their markers show the latest observation on or before the selected end date. When the end date is the dataset's latest available monthly date, markers instead use current Yahoo completed closes where supported, with World Bank monthly fallback. The separate **Latest available prices** table shows current prices independently of the selected date range. Yahoo futures symbols include Gold (`GC=F`), Silver (`SI=F`), Brent (`BZ=F`), WTI (`CL=F`), Copper (`HG=F`), and Corn (`ZC=F`). Futures prices are not identical to World Bank spot or assessment benchmarks.
 
-The app automatically refreshes the World Bank CSV and latest Yahoo prices every 24 hours while open. Use **Refresh data now** in the sidebar to refresh immediately. If a World Bank download fails, the app reports the error and continues using the existing CSV when possible. The dashboard uses Streamlit's dark theme by default.
+The `Update commodity data` GitHub Actions workflow downloads the World Bank workbook daily, retries transient failures, and commits an updated CSV to the repository. You can also run it manually from the repository's **Actions** tab. Streamlit Community Cloud redeploys from the updated branch after the CSV commit. The app reads the committed CSV and does not contact the World Bank on startup, so a failed workflow leaves the last committed dataset available. Latest Yahoo futures closes are still fetched by the app, cached for one hour, and fall back to World Bank monthly prices if Yahoo is unavailable. The dashboard uses Streamlit's dark theme by default.
 
 The app reads the refreshed local CSV for monthly history. You can also run `python world-bank-csv.py` manually to update it outside the dashboard.
 
@@ -144,7 +146,7 @@ The app reads the refreshed local CSV for monthly history. You can also run `pyt
 
    ```powershell
    git init
-   git add app.py latest_futures.py world-bank-csv.py requirements.txt README.md .gitignore .streamlit\config.toml data\commodity_prices.csv tests
+   git add app.py latest_futures.py world-bank-csv.py requirements.txt README.md .gitignore .streamlit\config.toml .github\workflows\update-commodity-data.yml data\commodity_prices.csv tests
    git status
    git commit -m "Publish commodity dashboard"
    git branch -M main
@@ -158,7 +160,7 @@ The app reads the refreshed local CSV for monthly history. You can also run `pyt
 
 To publish later code changes, run `git add`, `git commit`, and `git push`; Streamlit Community Cloud redeploys from the updated branch. Do not push `.venv` or credentials. This app needs no secrets configuration.
 
-The 24-hour refresh is session-driven: it runs while the dashboard is open, not as a guaranteed server-side scheduled job. The hosted app also refreshes on startup. Files written by a hosting container may not persist across restarts; use an external scheduler and persistent storage if updates must run independently of viewers or persist reliably.
+The World Bank refresh runs in GitHub Actions, independently of dashboard visitors. The app itself only reads the CSV committed to the repository, so it remains usable when the World Bank is temporarily unavailable. Review the workflow run in **Actions** to see a failed refresh or trigger one manually.
 
 ## Notes
 
@@ -183,6 +185,6 @@ The downloader currently writes these fields for every observation:
 - `retrieved_at`
 
 
-## Possible Sources
+## Sources
 - https://www.worldbank.org/en/research/commodity-markets
-- https://fred.stlouisfed.org/
+- https://finance.yahoo.com/
