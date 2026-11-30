@@ -132,9 +132,9 @@ For the top chart, each series is rebased to 100 at its first positive observati
 
 The historical relationship is the median of `A_index / reference_index` over overlapping months in the selected range. The implied price is `A_base_price × reference_index × median relationship / 100`. This is a relative-value estimate, not a forward-looking forecast or an inflation-adjusted fair value. Because the chart and reference relationship use the same selected period, this is an in-sample comparison.
 
-Use **Reset** to restore the default range (1975, when available, through the latest observation), or **Max** to show the full available history. Historical date-range charts use World Bank monthly observations only; their markers show the latest observation on or before the selected end date. When the end date is the dataset's latest available monthly date, markers instead use current Yahoo completed closes where supported, with World Bank monthly fallback. The separate **Latest available prices** table shows current prices independently of the selected date range. Yahoo futures symbols include Gold (`GC=F`), Silver (`SI=F`), Brent (`BZ=F`), WTI (`CL=F`), Copper (`HG=F`), and Corn (`ZC=F`). Futures prices are not identical to World Bank spot or assessment benchmarks.
+Use **Reset** to restore the default range (1975, when available, through the latest observation), or **Max** to show the full available history. Historical date-range charts use World Bank monthly observations only; their markers show the latest observation on or before the selected end date. When the end date is the dataset's latest available monthly date, markers instead use the latest scheduled Yahoo completed closes where supported, with World Bank monthly fallback. The separate **Latest available prices** table shows scheduled prices independently of the selected date range. Yahoo futures symbols include Gold (`GC=F`), Silver (`SI=F`), Brent (`BZ=F`), WTI (`CL=F`), Copper (`HG=F`), and Corn (`ZC=F`). Futures prices are not identical to World Bank spot or assessment benchmarks.
 
-The `Update commodity data` GitHub Actions workflow downloads the World Bank workbook daily, retries transient failures, and commits an updated CSV to the repository. You can also run it manually from the repository's **Actions** tab. Streamlit Community Cloud redeploys from the updated branch after the CSV commit. The app reads the committed CSV and does not contact the World Bank on startup, so a failed workflow leaves the last committed dataset available. Latest Yahoo futures closes are still fetched by the app, cached for one hour, and fall back to World Bank monthly prices if Yahoo is unavailable. The dashboard uses Streamlit's dark theme by default.
+The `Update commodity data` GitHub Actions workflow downloads the World Bank workbook and fetches completed Yahoo futures closes daily at 23:35 UTC. It retries transient failures, commits the CSV and Yahoo snapshot, and reports a failed run if either source could not refresh; any successful source data is still committed. You can also run the workflow manually from the repository's **Actions** tab. Streamlit Community Cloud redeploys from the updated branch after the data commit. The app reads committed files and makes no live source requests on startup. If the Yahoo snapshot is missing, malformed, or over 36 hours old, the app uses World Bank monthly prices where available and displays a warning. The dashboard uses Streamlit's dark theme by default.
 
 The app reads the refreshed local CSV for monthly history. You can also run `python world-bank-csv.py` manually to update it outside the dashboard.
 
@@ -146,7 +146,7 @@ The app reads the refreshed local CSV for monthly history. You can also run `pyt
 
    ```powershell
    git init
-   git add app.py latest_futures.py world-bank-csv.py requirements.txt README.md .gitignore .streamlit\config.toml .github\workflows\update-commodity-data.yml data\commodity_prices.csv tests
+   git add app.py latest_futures.py refresh_yahoo_quotes.py world-bank-csv.py requirements.txt README.md .gitignore .streamlit\config.toml .github\workflows\update-commodity-data.yml data\commodity_prices.csv tests
    git status
    git commit -m "Publish commodity dashboard"
    git branch -M main
@@ -160,7 +160,7 @@ The app reads the refreshed local CSV for monthly history. You can also run `pyt
 
 To publish later code changes, run `git add`, `git commit`, and `git push`; Streamlit Community Cloud redeploys from the updated branch. Do not push `.venv` or credentials. This app needs no secrets configuration.
 
-The World Bank refresh runs in GitHub Actions, independently of dashboard visitors. The app itself only reads the CSV committed to the repository, so it remains usable when the World Bank is temporarily unavailable. Review the workflow run in **Actions** to see a failed refresh or trigger one manually.
+World Bank and Yahoo refreshes run in GitHub Actions, independently of dashboard visitors. The app reads the committed CSV and Yahoo snapshot, so it does not depend on either source responding to dashboard requests. Review the workflow run in **Actions** to see a failed refresh or trigger one manually.
 
 ## Notes
 

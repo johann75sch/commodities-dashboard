@@ -1,4 +1,7 @@
+import json
+import tempfile
 import unittest
+from pathlib import Path
 
 import pandas as pd
 
@@ -9,6 +12,7 @@ from app import (
     build_latest_comparison_points,
     build_latest_index_points,
     implied_basket_choices,
+    load_latest_yahoo_quotes,
     latest_price_in_monthly_unit,
     latest_world_bank_price,
 )
@@ -34,6 +38,50 @@ def sample_prices() -> pd.DataFrame:
                 }
             )
     return pd.DataFrame(rows)
+
+
+class LatestYahooQuoteSnapshotTests(unittest.TestCase):
+    def test_loads_fresh_quotes_and_uses_partial_snapshot_errors(self) -> None:
+        snapshot = {
+            "quotes": {
+                "Gold": {
+                    "latest_close_usd": 2000,
+                    "quote_unit": "USD per troy ounce",
+                    "as_of_date": "2024-01-01",
+                    "source": "Yahoo Finance futures",
+                    "retrieved_at_utc": "2024-01-01T12:00:00+00:00",
+                },
+                "Silver": {
+                    "latest_close_usd": 25,
+                    "quote_unit": "USD per troy ounce",
+                    "as_of_date": "2023-12-29",
+                    "source": "Yahoo Finance futures",
+                    "retrieved_at_utc": "2023-12-30T12:00:00+00:00",
+                },
+            },
+            "errors": {"WTI crude oil": "Yahoo temporarily unavailable"},
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            snapshot_path = Path(directory) / "latest_futures.json"
+            snapshot_path.write_text(json.dumps(snapshot), encoding="utf-8")
+
+            quotes, errors = load_latest_yahoo_quotes(
+                str(snapshot_path), pd.Timestamp("2024-01-02T00:00:00Z")
+            )
+
+        self.assertIn("Gold", quotes)
+        self.assertNotIn("Silver", quotes)
+        self.assertTrue(any("WTI crude oil" in error for error in errors))
+        self.assertTrue(any("Silver" in error for error in errors))
+
+    def test_missing_snapshot_returns_world_bank_fallback_warning(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            quotes, errors = load_latest_yahoo_quotes(
+                str(Path(directory) / "missing.json")
+            )
+
+        self.assertEqual(quotes, {})
+        self.assertTrue(any("missing" in error for error in errors))
 
 
 class AnchorVsReferenceDataTests(unittest.TestCase):

@@ -1,5 +1,7 @@
 """Local Streamlit dashboard for comparing commodity price movements."""
 
+import json
+import math
 from datetime import timedelta
 from pathlib import Path
 
@@ -8,10 +10,9 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from latest_futures import YAHOO_FUTURES, fetch_latest_yahoo_close
-
 
 DATA_PATH = Path(__file__).resolve().parent / "data" / "commodity_prices.csv"
+LATEST_QUOTES_PATH = Path(__file__).resolve().parent / "data" / "latest_futures.json"
 REQUIRED_COLUMNS = {
     "commodity",
     "benchmark_id",
@@ -63,9 +64,82 @@ def load_data(csv_path: str) -> pd.DataFrame:
     return data
 
 
-@st.cache_data(ttl=3600, show_spinner=False)
-def cached_latest_close(commodity: str) -> dict[str, object]:
-    return fetch_latest_yahoo_close(commodity)
+def load_latest_yahoo_quotes(
+    json_path: str, now: pd.Timestamp | None = None
+) -> tuple[dict[str, dict[str, object]], list[str]]:
+    path = Path(json_path)
+    if not path.is_file():
+        return {}, ["Stored Yahoo quotes are missing; World Bank fallback used."]
+
+    snapshot = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(snapshot, dict):
+        raise ValueError("The Yahoo quote snapshot must contain a JSON object.")
+    quotes = snapshot.get("quotes")
+    if not isinstance(quotes, dict):
+        raise ValueError("The Yahoo quote snapshot has no valid 'quotes' object.")
+    source_errors = snapshot.get("errors", {})
+    if not isinstance(source_errors, dict):
+        raise ValueError("The Yahoo quote snapshot has invalid 'errors' data.")
+    if any(
+        not isinstance(commodity, str) or not isinstance(message, str)
+        for commodity, message in source_errors.items()
+    ):
+        raise ValueError("The Yahoo quote snapshot has invalid source error entries.")
+
+    errors = [
+        f"{commodity}: {message}"
+        for commodity, message in source_errors.items()
+    ]
+    current_time = now or pd.Timestamp.now(tz="UTC")
+    if current_time.tzinfo is None:
+        raise ValueError("The quote snapshot validation time must include a timezone.")
+
+    latest_quotes = {}
+    for commodity, quote in quotes.items():
+        if not isinstance(commodity, str) or not isinstance(quote, dict):
+            raise ValueError("The Yahoo quote snapshot contains an invalid quote.")
+        try:
+            latest_close = float(quote.get("latest_close_usd"))
+        except (TypeError, ValueError):
+            latest_close = float("nan")
+        as_of_date = pd.to_datetime(
+            quote.get("as_of_date"), utc=True, errors="coerce"
+        )
+        if (
+            not math.isfinite(latest_close)
+            or latest_close <= 0
+            or pd.isna(as_of_date)
+            or not isinstance(quote.get("quote_unit"), str)
+            or not isinstance(quote.get("source"), str)
+        ):
+            errors.append(
+                f"{commodity}: quote data is invalid; World Bank fallback used."
+            )
+            continue
+        retrieved_at = pd.to_datetime(
+            quote.get("retrieved_at_utc"), utc=True, errors="coerce"
+        )
+        if pd.isna(retrieved_at):
+            errors.append(
+                f"{commodity}: quote has no valid retrieval time; World Bank fallback used."
+            )
+            continue
+        quote_age = current_time - retrieved_at
+        if quote_age > pd.Timedelta(hours=36):
+            errors.append(
+                f"{commodity}: scheduled quote is over 36 hours old; "
+                "World Bank fallback used."
+            )
+            continue
+        if quote_age < pd.Timedelta(minutes=-5):
+            errors.append(
+                f"{commodity}: quote timestamp is in the future; "
+                "World Bank fallback used."
+            )
+            continue
+        latest_quotes[commodity] = quote
+
+    return latest_quotes, errors
 
 
 def build_indexed_data(
@@ -508,8 +582,7 @@ def build_anchor_vs_reference_data(
 def render_dashboard() -> None:
     st.title("Commodity prices")
     st.caption(
-        "Monthly history is updated daily by GitHub Actions; latest Yahoo closes "
-        "are fetched on demand."
+        "World Bank history and Yahoo closes are refreshed daily by GitHub Actions."
     )
 
     if not DATA_PATH.is_file():
@@ -524,6 +597,16 @@ def render_dashboard() -> None:
     except (OSError, ValueError, pd.errors.ParserError) as error:
         st.error(f"Could not load the commodity CSV: {error}")
         st.stop()
+
+    try:
+        scheduled_yahoo_quotes, quote_errors = load_latest_yahoo_quotes(
+            str(LATEST_QUOTES_PATH)
+        )
+    except (OSError, ValueError) as error:
+        scheduled_yahoo_quotes = {}
+        quote_errors = [
+            f"Could not load scheduled Yahoo quotes; using World Bank fallback: {error}"
+        ]
 
     valid_dates = data["observation_date"].dropna()
     if valid_dates.empty:
@@ -649,14 +732,8 @@ def render_dashboard() -> None:
         quote_commodities.extend(selected_commodities)
     quote_commodities = list(dict.fromkeys(quote_commodities))
     latest_quotes_by_commodity = {}
-    quote_errors = []
     for commodity in quote_commodities:
-        latest_quote = None
-        if commodity in YAHOO_FUTURES:
-            try:
-                latest_quote = cached_latest_close(commodity)
-            except (OSError, ValueError) as error:
-                quote_errors.append(f"{commodity}: {error}")
+        latest_quote = scheduled_yahoo_quotes.get(commodity)
         if latest_quote is None:
             latest_quote = latest_world_bank_price(data, commodity)
         if latest_quote is not None:
@@ -933,8 +1010,8 @@ def render_dashboard() -> None:
 
     st.subheader("Latest available prices")
     st.caption(
-        "Current quotes, independent of the selected date range; Yahoo futures "
-        "closes with World Bank fallback."
+        "Scheduled Yahoo futures closes, independent of the selected date range; "
+        "World Bank monthly fallback where available."
     )
     latest_quotes = [
         latest_quotes_by_commodity[commodity]
@@ -958,8 +1035,8 @@ def render_dashboard() -> None:
         st.dataframe(latest_quotes_frame, width="stretch", hide_index=True)
     if quote_errors:
         st.error(
-            "Yahoo latest-price fetch failed; World Bank fallback was used where "
-            "available: "
+            "Scheduled Yahoo latest-close data is unavailable or stale; World Bank "
+            "fallback was used where available: "
             + "; ".join(quote_errors)
         )
 
