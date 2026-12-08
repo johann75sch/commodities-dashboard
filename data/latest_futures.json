@@ -2,71 +2,71 @@
   "errors": {},
   "quotes": {
     "Brent crude oil": {
-      "as_of_date": "2026-12-04",
+      "as_of_date": "2026-12-07",
       "benchmark": "NYMEX Brent last-day financial futures",
       "commodity": "Brent crude oil",
       "contract": "Brent Crude Oil Last Day Financial Futures",
-      "latest_close_usd": 91.62999725341797,
+      "latest_close_usd": 89.88999938964844,
       "quote_unit": "USD per barrel",
-      "retrieved_at_utc": "2026-12-07T04:26:57+00:00",
+      "retrieved_at_utc": "2026-12-08T08:28:30+00:00",
       "source": "Yahoo Finance futures",
       "ticker": "BZ=F"
     },
     "Copper": {
-      "as_of_date": "2026-12-04",
+      "as_of_date": "2026-12-07",
       "benchmark": "COMEX copper futures",
       "commodity": "Copper",
       "contract": "Copper Mar 27",
-      "latest_close_usd": 5.578000068664551,
+      "latest_close_usd": 5.468999862670898,
       "quote_unit": "USD per pound",
-      "retrieved_at_utc": "2026-12-07T04:26:57+00:00",
+      "retrieved_at_utc": "2026-12-08T08:28:30+00:00",
       "source": "Yahoo Finance futures",
       "ticker": "HG=F"
     },
     "Corn": {
-      "as_of_date": "2026-12-04",
+      "as_of_date": "2026-12-07",
       "benchmark": "CBOT corn futures",
       "commodity": "Corn",
       "contract": "Corn Futures,Mar-2027",
-      "latest_close_usd": 4.445,
+      "latest_close_usd": 4.4325,
       "quote_unit": "USD per bushel",
-      "retrieved_at_utc": "2026-12-07T04:26:57+00:00",
+      "retrieved_at_utc": "2026-12-08T08:28:30+00:00",
       "source": "Yahoo Finance futures",
       "ticker": "ZC=F"
     },
     "Gold": {
-      "as_of_date": "2026-12-04",
+      "as_of_date": "2026-12-07",
       "benchmark": "COMEX gold futures",
       "commodity": "Gold",
       "contract": "Gold Feb 27",
-      "latest_close_usd": 3783.300048828125,
+      "latest_close_usd": 3784.800048828125,
       "quote_unit": "USD per troy ounce",
-      "retrieved_at_utc": "2026-12-07T04:26:57+00:00",
+      "retrieved_at_utc": "2026-12-08T08:28:30+00:00",
       "source": "Yahoo Finance futures",
       "ticker": "GC=F"
     },
     "Silver": {
-      "as_of_date": "2026-12-04",
+      "as_of_date": "2026-12-07",
       "benchmark": "COMEX silver futures",
       "commodity": "Silver",
       "contract": "Silver Mar 27",
-      "latest_close_usd": 45.68299865722656,
+      "latest_close_usd": 44.63399887084961,
       "quote_unit": "USD per troy ounce",
-      "retrieved_at_utc": "2026-12-07T04:26:57+00:00",
+      "retrieved_at_utc": "2026-12-08T08:28:30+00:00",
       "source": "Yahoo Finance futures",
       "ticker": "SI=F"
     },
     "WTI crude oil": {
-      "as_of_date": "2026-12-04",
+      "as_of_date": "2026-12-07",
       "benchmark": "NYMEX WTI futures",
       "commodity": "WTI crude oil",
       "contract": "Crude Oil Jan 27",
-      "latest_close_usd": 83.1500015258789,
+      "latest_close_usd": 81.58999633789062,
       "quote_unit": "USD per barrel",
-      "retrieved_at_utc": "2026-12-07T04:26:57+00:00",
+      "retrieved_at_utc": "2026-12-08T08:28:30+00:00",
       "source": "Yahoo Finance futures",
       "ticker": "CL=F"
     }
   },
-  "updated_at_utc": "2026-12-07T04:26:57+00:00"
+  "updated_at_utc": "2026-12-08T08:28:30+00:00"
 }
