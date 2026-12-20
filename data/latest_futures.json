@@ -8,7 +8,7 @@
       "contract": "Brent Crude Oil Last Day Financial Futures",
       "latest_close_usd": 90.0199966430664,
       "quote_unit": "USD per barrel",
-      "retrieved_at_utc": "2026-12-19T23:36:10+00:00",
+      "retrieved_at_utc": "2026-12-20T23:37:54+00:00",
       "source": "Yahoo Finance futures",
       "ticker": "BZ=F"
     },
@@ -19,7 +19,7 @@
       "contract": "Copper Mar 27",
       "latest_close_usd": 5.382999897003174,
       "quote_unit": "USD per pound",
-      "retrieved_at_utc": "2026-12-19T23:36:10+00:00",
+      "retrieved_at_utc": "2026-12-20T23:37:54+00:00",
       "source": "Yahoo Finance futures",
       "ticker": "HG=F"
     },
@@ -30,7 +30,7 @@
       "contract": "Corn Futures,Mar-2027",
       "latest_close_usd": 4.4125000000000005,
       "quote_unit": "USD per bushel",
-      "retrieved_at_utc": "2026-12-19T23:36:10+00:00",
+      "retrieved_at_utc": "2026-12-20T23:37:54+00:00",
       "source": "Yahoo Finance futures",
       "ticker": "ZC=F"
     },
@@ -41,7 +41,7 @@
       "contract": "Gold Feb 27",
       "latest_close_usd": 3677.89990234375,
       "quote_unit": "USD per troy ounce",
-      "retrieved_at_utc": "2026-12-19T23:36:10+00:00",
+      "retrieved_at_utc": "2026-12-20T23:37:54+00:00",
       "source": "Yahoo Finance futures",
       "ticker": "GC=F"
     },
@@ -52,7 +52,7 @@
       "contract": "Silver Mar 27",
       "latest_close_usd": 42.74599838256836,
       "quote_unit": "USD per troy ounce",
-      "retrieved_at_utc": "2026-12-19T23:36:10+00:00",
+      "retrieved_at_utc": "2026-12-20T23:37:54+00:00",
       "source": "Yahoo Finance futures",
       "ticker": "SI=F"
     },
@@ -63,10 +63,10 @@
       "contract": "Crude Oil Feb 27",
       "latest_close_usd": 81.25,
       "quote_unit": "USD per barrel",
-      "retrieved_at_utc": "2026-12-19T23:36:10+00:00",
+      "retrieved_at_utc": "2026-12-20T23:37:54+00:00",
       "source": "Yahoo Finance futures",
       "ticker": "CL=F"
     }
   },
-  "updated_at_utc": "2026-12-19T23:36:10+00:00"
+  "updated_at_utc": "2026-12-20T23:37:54+00:00"
 }
