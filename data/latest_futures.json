@@ -6,9 +6,9 @@
       "benchmark": "NYMEX Brent last-day financial futures",
       "commodity": "Brent crude oil",
       "contract": "Brent Crude Oil Last Day Financial Futures",
-      "latest_close_usd": 88.22000122070312,
+      "latest_close_usd": 90.80000305175781,
       "quote_unit": "USD per barrel",
-      "retrieved_at_utc": "2026-12-24T23:36:17+00:00",
+      "retrieved_at_utc": "2026-12-25T23:36:42+00:00",
       "source": "Yahoo Finance futures",
       "ticker": "BZ=F"
     },
@@ -17,9 +17,9 @@
       "benchmark": "COMEX copper futures",
       "commodity": "Copper",
       "contract": "Copper Mar 27",
-      "latest_close_usd": 5.513500213623047,
+      "latest_close_usd": 5.454999923706055,
       "quote_unit": "USD per pound",
-      "retrieved_at_utc": "2026-12-24T23:36:17+00:00",
+      "retrieved_at_utc": "2026-12-25T23:36:43+00:00",
       "source": "Yahoo Finance futures",
       "ticker": "HG=F"
     },
@@ -30,7 +30,7 @@
       "contract": "Corn Futures,Mar-2027",
       "latest_close_usd": 4.4575000000000005,
       "quote_unit": "USD per bushel",
-      "retrieved_at_utc": "2026-12-24T23:36:17+00:00",
+      "retrieved_at_utc": "2026-12-25T23:36:43+00:00",
       "source": "Yahoo Finance futures",
       "ticker": "ZC=F"
     },
@@ -41,7 +41,7 @@
       "contract": "Gold Feb 27",
       "latest_close_usd": 3646.699951171875,
       "quote_unit": "USD per troy ounce",
-      "retrieved_at_utc": "2026-12-24T23:36:17+00:00",
+      "retrieved_at_utc": "2026-12-25T23:36:43+00:00",
       "source": "Yahoo Finance futures",
       "ticker": "GC=F"
     },
@@ -50,9 +50,9 @@
       "benchmark": "COMEX silver futures",
       "commodity": "Silver",
       "contract": "Silver Mar 27",
-      "latest_close_usd": 42.75299835205078,
+      "latest_close_usd": 42.42399978637695,
       "quote_unit": "USD per troy ounce",
-      "retrieved_at_utc": "2026-12-24T23:36:17+00:00",
+      "retrieved_at_utc": "2026-12-25T23:36:43+00:00",
       "source": "Yahoo Finance futures",
       "ticker": "SI=F"
     },
@@ -63,10 +63,10 @@
       "contract": "Crude Oil Feb 27",
       "latest_close_usd": 80.93000030517578,
       "quote_unit": "USD per barrel",
-      "retrieved_at_utc": "2026-12-24T23:36:17+00:00",
+      "retrieved_at_utc": "2026-12-25T23:36:43+00:00",
       "source": "Yahoo Finance futures",
       "ticker": "CL=F"
     }
   },
-  "updated_at_utc": "2026-12-24T23:36:17+00:00"
+  "updated_at_utc": "2026-12-25T23:36:43+00:00"
 }
